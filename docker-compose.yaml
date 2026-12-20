@@ -71,3 +71,24 @@ services:
       - "8080:8080" # REST
     depends_on:
       - bitcoind
+
+  datum-gateway:
+    profiles:
+      - mining
+    build:
+      context: .
+      dockerfile: datum/Dockerfile
+      args:
+        USER_ID: ${USER_ID}
+        GROUP_ID: ${GROUP_ID}
+    container_name: datum-gateway
+    restart: unless-stopped
+    user: "${USER_ID}:${GROUP_ID}" # Match bitcoin-knots user for .cookie read access
+    volumes:
+      - ${BITCOIN_DATA_PATH}:/home/bitcoin/.bitcoin:ro # Read-only for .cookie
+      - ${DATUM_CONFIG_PATH}:/app/config:ro
+    ports:
+      - "23334:23334" # Stratum, reachable by miners on the internet
+      - "127.0.0.1:7152:7152" # API/dashboard, localhost only
+    depends_on:
+      - bitcoind

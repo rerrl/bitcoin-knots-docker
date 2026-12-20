@@ -1,0 +1,34 @@
+#!/bin/bash
+# Tell the DATUM Gateway that a new block arrived.
+#
+# Upstream's README suggests `killall -USR1 datum_gateway`, which only works when
+# the gateway runs on the same machine. Here it is a separate container, so this
+# script hits the gateway's HTTP NOTIFY endpoint over bash's /dev/tcp instead
+# (the bitcoin-knots image has no curl or wget).
+#
+# Configure in bitcoin.conf as:  blocknotify=datum-notify
+#
+# Env: DATUM_NOTIFY_HOST (default datum-gateway), DATUM_NOTIFY_PORT (default 7152),
+#      DATUM_NOTIFY_TIMEOUT (default 5 seconds).
+#
+# Always exits 0: when the optional `mining` profile is off the gateway is simply
+# not running, and a failed blocknotify must never disturb bitcoind.
+
+set -u
+
+HOST="${DATUM_NOTIFY_HOST:-datum-gateway}"
+PORT="${DATUM_NOTIFY_PORT:-7152}"
+TIMEOUT_SECS="${DATUM_NOTIFY_TIMEOUT:-5}"
+
+timeout "$TIMEOUT_SECS" bash -c '
+    exec 3<>"/dev/tcp/$1/$2" || exit 1
+    printf "GET /NOTIFY HTTP/1.0\r\nHost: %s\r\n\r\n" "$1" >&3
+    cat <&3 >/dev/null
+' datum-notify "$HOST" "$PORT" >/dev/null 2>&1
+
+rc=$?
+if [ "$rc" -ne 0 ]; then
+    echo "datum-notify: ${HOST}:${PORT} not reachable (rc=${rc}), ignored" >&2
+fi
+
+exit 0
