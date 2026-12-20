@@ -1,0 +1,34 @@
+{
+	"bitcoind": {
+		"rpccookiefile": "/home/bitcoin/.bitcoin/.cookie",
+		"rpcurl": "http://bitcoind:8332",
+		"notify_fallback": false
+	},
+	"stratum": {
+		"listen_addr": "0.0.0.0",
+		"listen_port": 23334,
+		"vardiff_min": 4096,
+		"vardiff_target_shares_min": 8
+	},
+	"api": {
+		"listen_addr": "0.0.0.0",
+		"listen_port": 7152,
+		"admin_password": "",
+		"modify_conf": false
+	},
+	"mining": {
+		"pool_address": "REPLACE_WITH_YOUR_OWN_BITCOIN_ADDRESS",
+		"coinbase_tag_primary": "Bitcoin Knots Docker",
+		"coinbase_tag_secondary": "DATUM User",
+		"allow_hasher_time_rolling": false
+	},
+	"logger": {
+		"log_to_console": true,
+		"log_to_file": false,
+		"log_level_console": 2
+	},
+	"datum": {
+		"pool_host": "",
+		"pooled_mining_only": false
+	}
+}

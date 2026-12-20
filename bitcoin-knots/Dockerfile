@@ -91,7 +91,10 @@ RUN mkdir -p /home/bitcoin/.bitcoin && \
 COPY --chown=bitcoin:bitcoin bitcoin.conf* /tmp/
 # Create entrypoint script
 COPY --chown=bitcoin:bitcoin bitcoin-knots/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+# Block-notify helper for the optional DATUM Gateway `mining` profile
+# (see README: "Mining (DATUM Gateway)").
+COPY --chown=bitcoin:bitcoin bitcoin-knots/datum-notify /usr/local/bin/datum-notify
+RUN chmod +x /entrypoint.sh /usr/local/bin/datum-notify
 
 # Switch to bitcoin user
 USER bitcoin

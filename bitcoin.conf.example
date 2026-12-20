@@ -33,3 +33,18 @@ whitelist=download@172.17.0.0/16
 # Enable Bloom filters (local network)
 whitelist=bloomfilter@192.168.0.0/16
 whitelist=bloomfilter@172.17.0.0/16
+
+# Mining (DATUM Gateway) - only needed with the optional `mining` profile.
+# See README: "Mining (DATUM Gateway)". Uncomment `blocknotify` and
+# `blockmaxweight` to mine; the fee-floor lines below are optional.
+#
+# Tell the gateway a new block arrived (the gateway runs in its own container, so
+# upstream's `killall -USR1` cannot reach it; this script uses /NOTIFY instead).
+#blocknotify=datum-notify
+# Leave room in the block for the pool's coinbase; DATUM's TIDES coinbase can be
+# ~56k weight, and the gateway refuses to publish jobs when the weight is too low.
+#blockmaxweight=736000
+# Optional fee floor of 0.1 sat/vB (0.0001 BTC/kvB): keeps low-fee spam out of your
+# own blocks while the mempool backlog sits around 0.2-0.3 sat/vB.
+#minrelaytxfee=0.0001
+#blockmintxfee=0.0001

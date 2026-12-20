@@ -2,6 +2,7 @@ bitcoin-data
 fulcrum-data
 lnd-data
 tor-data
+datum-config
 bitcoin.conf
 .env
 .aider*
