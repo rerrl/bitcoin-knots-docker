@@ -11,8 +11,10 @@ ENV DATUM_VERSION=v0.5.0beta
 ENV DATUM_COMMIT=69c61a95cb941c35138c30b8d738e789ad8cdac1
 ENV DATUM_URL=https://github.com/CONVOYMining/datum_gateway
 
-# Build dependencies (same set as upstream's Dockerfile).
+# Build dependencies (same set as upstream's Dockerfile). ca-certificates is
+# required for the HTTPS git clone below; --no-install-recommends omits it.
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     build-essential \
     cmake \
     gcc \
@@ -43,8 +45,10 @@ RUN cd /build && cmake -DCMAKE_BUILD_TYPE=Release . && make -j"$(nproc)"
 # Runtime stage.
 FROM debian:bookworm-slim
 
-# Runtime libraries, plus netcat for the healthcheck.
+# Runtime libraries, plus netcat for the healthcheck and ca-certificates for
+# TLS when libcurl fetches the pool pubkey over HTTPS.
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     libjansson4 \
     libmicrohttpd12 \
     libsodium23 \
